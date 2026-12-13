@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BaatKaro from "./BaatKaro";
 import {
   NavLink,
   Navigate,
@@ -309,6 +310,8 @@ function Dashboard({ user }) {
           <Route path="*" element={<Navigate replace to="/" />} />
         </Routes>
       </main>
+
+      <BaatKaro key={user} user={user} />
     </>
   );
 }

@@ -1,0 +1,244 @@
+.bk-launch,
+.bk-panel {
+  position: fixed;
+  z-index: 45;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: 24px;
+  font-family: inherit;
+  box-shadow:
+    0 12px 42px #1b14252b,
+    0 2px 6px #1b14250f;
+}
+.bk-launch {
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 40px;
+  background: #ce352b;
+  color: #fff;
+  font-size: 15px;
+  gap: 9px;
+}
+.bk-launch svg,
+.bk-emblem svg {
+  width: 24px;
+  height: 24px;
+}
+.bk-launch:hover {
+  background: #ad2d25;
+  transform: translateY(-2px);
+}
+.bk-panel {
+  width: min(390px, calc(100vw - 32px));
+  height: min(566px, calc(100dvh - 44px));
+  border-radius: 22px;
+  background: white;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid #e6e3df;
+  color: #191a22;
+}
+.bk-top {
+  background: #1d1d25;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 17px 16px;
+  gap: 6px;
+}
+.bk-emblem {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #da4035;
+  border-radius: 14px;
+  margin-right: 6px;
+}
+.bk-top div {
+  flex: 1;
+}
+.bk-top strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.bk-top div span {
+  display: block;
+  font-size: 11px;
+  color: #dfdee5;
+}
+.bk-top button {
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+  color: white;
+}
+.bk-top button:hover:enabled {
+  background: #ffffff24;
+}
+.bk-log {
+  background: #faf9f7;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.bk-log > * {
+  flex-shrink: 0;
+}
+.bk-start {
+  padding: 10px 4px;
+}
+.bk-start h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+.bk-start p {
+  font-size: 14px;
+  max-width: 32ch;
+}
+.bk-suggestions {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.bk-suggestions button {
+  padding: 14px;
+  background: white;
+  border: 1px solid #e6e2df;
+  border-radius: 13px;
+  font-size: 13px;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.bk-suggestions button:hover {
+  border-color: #dd7467;
+}
+.bk-suggestions svg:first-child {
+  color: #ca352c;
+}
+.bk-suggestions svg:last-child {
+  margin-left: auto;
+  color: #76727a;
+}
+.bk-bubble {
+  max-width: 91%;
+  padding: 11px 15px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+}
+.bk-me {
+  align-self: flex-end;
+  color: white;
+  background: #c9352b;
+  border-bottom-right-radius: 4px;
+}
+.bk-assistant {
+  align-self: flex-start;
+  border: 1px solid #e8e4e1;
+  background: white;
+  border-bottom-left-radius: 4px;
+}
+.bk-dots {
+  display: flex;
+  gap: 5px;
+  padding: 17px;
+}
+.bk-dots i {
+  border-radius: 50%;
+  background: #c9352b;
+  width: 6px;
+  height: 6px;
+  animation: bk-pulse 1s infinite alternate;
+}
+.bk-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.bk-dots i:last-child {
+  animation-delay: 0.4s;
+}
+@keyframes bk-pulse {
+  to {
+    opacity: 0.25;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-dots i {
+    animation: none;
+  }
+}
+.bk-error button {
+  text-decoration: underline;
+  margin-top: 5px;
+}
+.bk-bottom {
+  padding: 12px 16px;
+  border-top: 1px solid #ece8e5;
+}
+.bk-bottom form {
+  border: 1px solid #ddd9d5;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  gap: 7px;
+}
+.bk-bottom form:focus-within {
+  border-color: #dc5449;
+}
+.bk-bottom textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  resize: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  outline: none;
+}
+.bk-bottom button {
+  background: #c9352b;
+  color: white;
+  height: 37px;
+  width: 37px;
+  border-radius: 12px;
+}
+.bk-bottom p {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.45;
+}
+@media (max-width: 600px) {
+  .bk-launch {
+    right: 14px;
+    height: 47px;
+    padding: 0 16px;
+    font-size: 14px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .bk-panel {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bk-bottom textarea {
+    font-size: 16px;
+  }
+  body:has(.bk-panel) {
+    overflow: hidden;
+  }
+  .bk-top {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+}
