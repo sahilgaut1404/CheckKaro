@@ -423,3 +423,4 @@ class BookingManagementTests(APITestCase):
         )
 
         self.assertEqual(self.booking.tickets, 2)
+        

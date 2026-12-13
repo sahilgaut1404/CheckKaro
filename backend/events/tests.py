@@ -540,3 +540,155 @@ class EventSearchTests(APITestCase):
             response.status_code,
             status.HTTP_400_BAD_REQUEST,
         )
+class AddSeatsTests(APITestCase):
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin",
+            password="AdminPass@123",
+            is_staff=True,
+        )
+
+        self.user = User.objects.create_user(
+            username="sahil",
+            password="SecurePass@123",
+        )
+
+        self.event = models.Event.objects.create(
+            event_code="EVT001",
+            name="Delhi Music Festival",
+            venue="Delhi Stadium",
+            category="Concert",
+            date_time=timezone.now() + timedelta(days=10),
+            ticket_price=Decimal("999.00"),
+            seats_available=100,
+        )
+
+        self.url = f"/api/events/{self.event.id}/add-seats"
+
+        self.client.force_authenticate(user=self.admin)
+
+    def add_seats(self, seats):
+        return self.client.post(
+            self.url,
+            {"seats": seats},
+            format="json",
+        )
+
+    def assert_seats_rejected(self, seats):
+        initial_seats = self.event.seats_available
+
+        response = self.add_seats(seats)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(
+            self.event.seats_available,
+            initial_seats,
+        )
+
+    def test_admin_can_add_seats(self):
+        response = self.add_seats(50)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 150)
+
+    def test_regular_user_cannot_add_seats(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.add_seats(50)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 100)
+
+    def test_unauthenticated_user_cannot_add_seats(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.add_seats(50)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 100)
+
+    def test_negative_seats_are_rejected(self):
+        self.assert_seats_rejected(-10)
+
+    def test_zero_seats_are_rejected(self):
+        self.assert_seats_rejected(0)
+
+    def test_fractional_seats_are_rejected(self):
+        self.assert_seats_rejected(2.5)
+
+    def test_non_numeric_seats_are_rejected(self):
+        self.assert_seats_rejected("abc")
+
+    def test_missing_seats_are_rejected(self):
+        response = self.client.post(
+            self.url,
+            {},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 100)
+
+    def test_admin_can_add_seats_to_sold_out_event(self):
+        self.event.seats_available = 0
+        self.event.save()
+
+        response = self.add_seats(25)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 25)
+
+    def test_multiple_seat_additions_are_calculated_correctly(self):
+        first_response = self.add_seats(20)
+        second_response = self.add_seats(30)
+
+        self.assertEqual(
+            first_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(
+            second_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 150)
