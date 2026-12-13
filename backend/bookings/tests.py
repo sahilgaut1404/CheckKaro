@@ -216,3 +216,210 @@ class TicketBookingTests(APITestCase):
 
         self.assertEqual(self.event.seats_available, 75)
         self.assertEqual(models.Booking.objects.count(), 2)
+        
+class BookingManagementTests(APITestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="sahil",
+            password="SecurePass@123",
+        )
+
+        self.other_user = User.objects.create_user(
+            username="rahul",
+            password="SecurePass@123",
+        )
+
+        self.event = Event.objects.create(
+            event_code="EVT001",
+            name="Delhi Music Festival",
+            venue="Delhi Stadium",
+            category="Concert",
+            date_time=timezone.now() + timedelta(days=10),
+            ticket_price=Decimal("999.00"),
+            seats_available=98,
+        )
+
+        self.booking = models.Booking.objects.create(
+            user=self.user,
+            event=self.event,
+            tickets=2,
+            total_price=Decimal("1998.00"),
+        )
+
+        self.bookings_url = "/api/bookings/me"
+
+        self.cancel_url = (
+            f"/api/bookings/{self.booking.id}/cancel"
+        )
+
+        self.client.force_authenticate(user=self.user)
+
+    def test_user_can_view_own_bookings(self):
+        response = self.client.get(self.bookings_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["id"], self.booking.id)
+        self.assertEqual(response.data[0]["tickets"], 2)
+        self.assertEqual(response.data[0]["status"], "confirmed")
+
+    def test_user_cannot_view_other_users_bookings(self):
+        self.client.force_authenticate(user=self.other_user)
+
+        response = self.client.get(self.bookings_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(response.data, [])
+
+    def test_unauthenticated_user_cannot_view_bookings(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(self.bookings_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_owner_can_cancel_booking(self):
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.booking.refresh_from_db()
+
+        self.assertEqual(self.booking.status, "cancelled")
+
+    def test_cancellation_restores_available_seats(self):
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 100)
+
+    def test_other_user_cannot_cancel_booking(self):
+        self.client.force_authenticate(user=self.other_user)
+
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.booking.refresh_from_db()
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.booking.status, "confirmed")
+        self.assertEqual(self.event.seats_available, 98)
+
+    def test_booking_cannot_be_cancelled_twice(self):
+        first_response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            first_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        second_response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            second_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.event.refresh_from_db()
+        self.booking.refresh_from_db()
+
+        self.assertEqual(self.event.seats_available, 100)
+        self.assertEqual(self.booking.status, "cancelled")
+
+    def test_past_event_booking_cannot_be_cancelled(self):
+        self.event.date_time = (
+            timezone.now() - timedelta(days=1)
+        )
+
+        self.event.save()
+
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.booking.refresh_from_db()
+        self.event.refresh_from_db()
+
+        self.assertEqual(self.booking.status, "confirmed")
+        self.assertEqual(self.event.seats_available, 98)
+
+    def test_unauthenticated_user_cannot_cancel_booking(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+        self.booking.refresh_from_db()
+
+        self.assertEqual(self.booking.status, "confirmed")
+
+    def test_cancelled_booking_remains_in_history(self):
+        cancel_response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            cancel_response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        response = self.client.get(self.bookings_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(len(response.data), 1)
+
+        self.assertEqual(
+            response.data[0]["status"],
+            "cancelled",
+        )
+
+    def test_cancellation_preserves_booking_price(self):
+        response = self.client.post(self.cancel_url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.booking.refresh_from_db()
+
+        self.assertEqual(
+            self.booking.total_price,
+            Decimal("1998.00"),
+        )
+
+        self.assertEqual(self.booking.tickets, 2)
