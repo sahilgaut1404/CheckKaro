@@ -28,6 +28,7 @@ const booking = {
   id: 9,
   event,
   tickets: 2,
+  remaining_tickets: 2,
   total_price: "1998.00",
   status: "confirmed",
 };
@@ -55,7 +56,11 @@ beforeEach(() => {
     "GET /events/search": reply([event]),
     "GET /bookings/me": reply([booking]),
     "POST /events/7/book": reply(booking, 201),
-    "POST /bookings/9/cancel": reply({ ...booking, status: "cancelled" }),
+    "POST /bookings/9/cancel": reply({
+      ...booking,
+      remaining_tickets: 0,
+      status: "cancelled",
+    }),
     "POST /events": reply(event, 201),
     "PUT /events/7": reply(event),
     "DELETE /events/7": reply(null, 204),
@@ -259,10 +264,13 @@ it("shows personal bookings and requires confirmation before cancelling", async 
   show("/bookings");
   await click("Cancel booking");
   expect(request("POST /bookings/9/cancel")).toBeUndefined();
-  routes["GET /bookings/me"] = reply([{ ...booking, status: "cancelled" }]);
+  routes["GET /bookings/me"] = reply([
+    { ...booking, remaining_tickets: 0, status: "cancelled" },
+  ]);
+  change("Tickets to cancel", "2");
   await click("Confirm cancellation");
   expect(await screen.findByText(/cancelled · #9/i)).toBeVisible();
-  expect(request("POST /bookings/9/cancel")).toBeDefined();
+  expect(request("POST /bookings/9/cancel").body.tickets).toBe(2);
   expect(screen.queryByText("Cancel booking")).toBeNull();
 });
 it("hides cancellation for a past event", async () => {
@@ -314,4 +322,37 @@ it("only deletes an event after confirmation", async () => {
   expect(request("DELETE /events/7")).toBeUndefined();
   await click("Delete event");
   expect(request("DELETE /events/7")).toBeDefined();
+});
+
+it("releases only one selected ticket and keeps the rest confirmed", async () => {
+  show("/bookings");
+  await click("Cancel booking");
+  expect(screen.getByLabelText("Tickets to cancel")).toHaveValue(1);
+  const partial = {
+    ...booking,
+    remaining_tickets: 1,
+    remaining_total: "999.00",
+  };
+  routes["POST /bookings/9/cancel"] = reply(partial);
+  routes["GET /bookings/me"] = reply([partial]);
+  await click("Confirm cancellation");
+  expect(request("POST /bookings/9/cancel").body).toEqual({
+    tickets: 1,
+    expected_remaining: 2,
+  });
+  expect(await screen.findByText(/1 active · 1 cancelled/)).toBeVisible();
+  await click("Cancel booking");
+  expect(screen.getByLabelText("Tickets to cancel")).toHaveAttribute(
+    "max",
+    "1",
+  );
+});
+it("blocks invalid quantities before calling the cancellation API", async () => {
+  show("/bookings");
+  await click("Cancel booking");
+  for (const value of ["0", "3", "1.5", ""]) {
+    change("Tickets to cancel", value);
+    expect(await button("Confirm cancellation")).toBeDisabled();
+  }
+  expect(request("POST /bookings/9/cancel")).toBeUndefined();
 });
