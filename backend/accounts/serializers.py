@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
@@ -22,7 +23,6 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(
         write_only=True,
-        required=True,
         trim_whitespace=False,
     )
 
@@ -39,14 +39,10 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
         try:
             validate_password(attrs["password"], user)
-        except serializers.ValidationError:
-            raise
-        except Exception as error:
-            if hasattr(error, "messages"):
-                raise serializers.ValidationError(
-                    {"password": error.messages}
-                )
-            raise
+        except ValidationError as error:
+            raise serializers.ValidationError(
+                {"password": error.messages}
+            ) from error
 
         return attrs
 
