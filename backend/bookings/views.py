@@ -1,13 +1,14 @@
-from rest_framework import status
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .models import Booking
 from .serializers import (
     BookingSerializer,
     TicketBookingSerializer,
 )
-from .services import book_tickets
+from .services import book_tickets, cancel_booking
 
 
 class TicketBookingView(APIView):
@@ -30,4 +31,33 @@ class TicketBookingView(APIView):
         return Response(
             BookingSerializer(booking).data,
             status=status.HTTP_201_CREATED,
+        )
+
+
+class MyBookingsView(generics.ListAPIView):
+
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Booking.objects.filter(user=self.request.user)
+            .select_related("event")
+            .order_by("-booked_at")
+        )
+
+
+class CancelBookingView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        booking = cancel_booking(
+            user=request.user,
+            booking_id=pk,
+        )
+
+        return Response(
+            BookingSerializer(booking).data,
+            status=status.HTTP_200_OK,
         )
