@@ -1,34 +1,42 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
 > frontend@0.0.0 test
-> vitest run --reporter=verbose
+> vitest run --reporter=verbose --no-color
 
 
-[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/ASUS/Downloads/CheckKaro/frontend[39m
+ RUN  v5.1.2 /tmp/cklive/frontend
 
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mregisters a new user before signing in[32m 281[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msigns in and sends the access token to protected endpoints[32m 76[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows a failed login without opening the dashboard[32m 66[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mclears both tokens on sign out[32m 108[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrefreshes an expired token and retries the request[32m 1[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrenders upcoming events without admin controls for regular users[32m 31[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mcombines all five filters in a single search[32m 149[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows an empty result and restores the list on reset[32m 155[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrejects reversed price ranges before sending a request[32m 174[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Sold out events[32m 24[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Started events[32m 26[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mlimits ticket selection to available seats and submits the total quantity[32m 209[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisplays booking errors without issuing a confirmation[32m 138[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows personal bookings and requires confirmation before cancelling[32m 117[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mhides cancellation for a past event[32m 14[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mcreates an event with an IST start time[32m 161[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msubmits edits for the selected event[32m 129[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22madds seats using a numeric quantity[32m 93[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22monly deletes an event after confirmation[32m 118[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mreleases only one selected ticket and keeps the rest confirmed[32m 194[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mblocks invalid quantities before calling the cancellation API[32m 126[2mms[22m[39m
+ ✓ tests/BaatKaro.test.jsx > keeps the assistant off the sign-in screen 121ms
+ ✓ tests/BaatKaro.test.jsx > greets the signed-in user and blocks blank questions 235ms
+ ✓ tests/CheckKaro.test.jsx > registers a new user before signing in 389ms
+ ✓ tests/CheckKaro.test.jsx > signs in and sends the access token to protected endpoints 73ms
+ ✓ tests/CheckKaro.test.jsx > shows a failed login without opening the dashboard 75ms
+ ✓ tests/CheckKaro.test.jsx > clears both tokens on sign out 52ms
+ ✓ tests/BaatKaro.test.jsx > posts the user's question with the existing access token 144ms
+ ✓ tests/CheckKaro.test.jsx > refreshes an expired token and retries the request 1ms
+ ✓ tests/CheckKaro.test.jsx > renders upcoming events without admin controls for regular users 32ms
+ ✓ tests/CheckKaro.test.jsx > combines all five filters in a single search 198ms
+ ✓ tests/BaatKaro.test.jsx > preserves answers while closed and clears them on request 292ms
+ ✓ tests/BaatKaro.test.jsx > lets the user retry a failed question 70ms
+ ✓ tests/BaatKaro.test.jsx > prevents duplicate submissions and aborts pending work on logout 56ms
+ ✓ tests/BaatKaro.test.jsx > renders untrusted markup as plain text 44ms
+ ✓ tests/CheckKaro.test.jsx > shows an empty result and restores the list on reset 66ms
+ ✓ tests/CheckKaro.test.jsx > rejects reversed price ranges before sending a request 53ms
+ ✓ tests/CheckKaro.test.jsx > disables booking for Sold out events 22ms
+ ✓ tests/CheckKaro.test.jsx > disables booking for Started events 17ms
+ ✓ tests/CheckKaro.test.jsx > limits ticket selection to available seats and submits the total quantity 84ms
+ ✓ tests/CheckKaro.test.jsx > displays booking errors without issuing a confirmation 52ms
+ ✓ tests/CheckKaro.test.jsx > shows personal bookings and requires confirmation before cancelling 38ms
+ ✓ tests/CheckKaro.test.jsx > hides cancellation for a past event 8ms
+ ✓ tests/CheckKaro.test.jsx > creates an event with an IST start time 48ms
+ ✓ tests/CheckKaro.test.jsx > submits edits for the selected event 33ms
+ ✓ tests/CheckKaro.test.jsx > adds seats using a numeric quantity 32ms
+ ✓ tests/CheckKaro.test.jsx > only deletes an event after confirmation 33ms
+ ✓ tests/CheckKaro.test.jsx > releases only one selected ticket and keeps the rest confirmed 46ms
+ ✓ tests/CheckKaro.test.jsx > blocks invalid quantities before calling the cancellation API 42ms
 
-[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
-[2m   Start at [22m 15:06:29
-[2m   Duration [22m 4.83s[2m (tests 51%, environment 37%, import 11%, transform 1%)[22m
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  15:56:27
+   Duration  2.95s (tests 45%, environment 25%, import 16%, transform 14%)
 

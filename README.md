@@ -117,14 +117,16 @@ Gemini receives the question and relevant query results. Avoid entering credenti
 
 ## Test results
 
-The full run for [commit c45c1ef](https://github.com/sahilgaut1404/CheckKaro/commit/c45c1ef0ba52c9f208db20a9c59fb952c94bf7ea) passed **131 tests**.
+The full run for [commit f807c61](https://github.com/sahilgaut1404/CheckKaro/commit/f807c616747580616bc5b794147ae8604dfb4ca8) passed **131 tests**.
 
 | Suite | Passed | What it checks |
 |---|---:|---|
 | Django and Django REST Framework | 103 | Authentication, event permissions, search, seat counts, partial cancellation and chatbot tools |
 | Vitest and React Testing Library | 28 | Forms, filters, booking controls, admin actions and chat behaviour |
 
-The frontend tests simulate API responses. The chatbot tests mock Gemini, so a passing run does not depend on a live model response. The [backend test log](docs/backend-test-report.txt), [coverage report](docs/backend-coverage-report.txt) and [frontend test log](docs/frontend-test-report.txt) in the original submission record the earlier run before the chatbot was added.
+[Final test report (PDF)](docs/CheckKaro-Final-Report.pdf) · [Backend test log](docs/backend-test-report.txt) · [Frontend test log](docs/frontend-test-report.txt) · [Coverage report](docs/backend-coverage-report.txt) · [Production build](docs/frontend-build.txt)
+
+Backend statement coverage was **83.06%** across accounts, events, bookings and chatbot (358 of 431 statements). The backend suite used a separate PostgreSQL database. The frontend tests simulated API responses, and the chatbot tests mocked Gemini. The production build passed.
 
 ### Run the checks
 

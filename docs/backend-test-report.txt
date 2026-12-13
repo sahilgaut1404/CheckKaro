@@ -1,5 +1,5 @@
-Creating test database for alias 'default' ('test_checkkaro_db')...
-Found 87 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Found 103 test(s).
 Operations to perform:
   Synchronize unmigrated apps: corsheaders, django_filters, messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, bookings, contenttypes, events, sessions
@@ -74,6 +74,15 @@ test_unauthenticated_user_cannot_book (bookings.tests.TicketBookingTests.test_un
 test_user_can_book_all_remaining_seats (bookings.tests.TicketBookingTests.test_user_can_book_all_remaining_seats) ... ok
 test_user_can_book_tickets (bookings.tests.TicketBookingTests.test_user_can_book_tickets) ... ok
 test_zero_tickets_are_rejected (bookings.tests.TicketBookingTests.test_zero_tickets_are_rejected) ... ok
+test_authenticated_user_can_ask_question (chatbot.tests.ChatbotTests.test_authenticated_user_can_ask_question) ... ok
+test_chatbot_handles_service_failure (chatbot.tests.ChatbotTests.test_chatbot_handles_service_failure) ... ok
+test_chatbot_receives_authenticated_user (chatbot.tests.ChatbotTests.test_chatbot_receives_authenticated_user) ... ok
+test_empty_message_is_rejected (chatbot.tests.ChatbotTests.test_empty_message_is_rejected) ... ok
+test_hinglish_query_is_supported (chatbot.tests.ChatbotTests.test_hinglish_query_is_supported) ... ok
+test_long_message_is_rejected (chatbot.tests.ChatbotTests.test_long_message_is_rejected) ... ok
+test_missing_message_is_rejected (chatbot.tests.ChatbotTests.test_missing_message_is_rejected) ... ok
+test_unauthenticated_user_cannot_access_chatbot (chatbot.tests.ChatbotTests.test_unauthenticated_user_cannot_access_chatbot) ... ok
+test_whitespace_message_is_rejected (chatbot.tests.ChatbotTests.test_whitespace_message_is_rejected) ... ok
 test_admin_can_add_seats (events.tests.AddSeatsTests.test_admin_can_add_seats) ... ok
 test_admin_can_add_seats_to_sold_out_event (events.tests.AddSeatsTests.test_admin_can_add_seats_to_sold_out_event) ... ok
 test_fractional_seats_are_rejected (events.tests.AddSeatsTests.test_fractional_seats_are_rejected) ... ok
@@ -114,11 +123,18 @@ test_search_by_venue (events.tests.EventSearchTests.test_search_by_venue) ... ok
 test_search_excludes_past_events (events.tests.EventSearchTests.test_search_excludes_past_events) ... ok
 test_search_with_no_matching_events (events.tests.EventSearchTests.test_search_with_no_matching_events) ... ok
 test_unauthenticated_user_cannot_search (events.tests.EventSearchTests.test_unauthenticated_user_cannot_search) ... ok
+test_anonymous_user_rejected (chatbot.test_services.BaatKaroServiceTests.test_anonymous_user_rejected) ... ok
+test_booking_query_uses_signed_in_user (chatbot.test_services.BaatKaroServiceTests.test_booking_query_uses_signed_in_user) ... ok
+test_invalid_date_rejected (chatbot.test_services.BaatKaroServiceTests.test_invalid_date_rejected) ... ok
+test_model_cannot_override_user (chatbot.test_services.BaatKaroServiceTests.test_model_cannot_override_user) ... ok
+test_only_eight_read_only_tools (chatbot.test_services.BaatKaroServiceTests.test_only_eight_read_only_tools) ... ok
+test_search_result_sent_back_to_model (chatbot.test_services.BaatKaroServiceTests.test_search_result_sent_back_to_model) ... ok
+test_write_tools_rejected (chatbot.test_services.BaatKaroServiceTests.test_write_tools_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 87 tests in 39.784s
+Ran 103 tests in 14.348s
 
 OK
-Destroying test database for alias 'default' ('test_checkkaro_db')...
+Destroying test database for alias 'default' ('test_postgres')...
  OK
 System check identified no issues (0 silenced).

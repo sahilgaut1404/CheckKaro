@@ -3,6 +3,7 @@ source =
     accounts
     events
     bookings
+    chatbot
 
 omit =
     */migrations/*

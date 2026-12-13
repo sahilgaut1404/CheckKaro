@@ -1,23 +1,30 @@
-﻿Name                      Stmts   Miss   Cover   Missing
+Name                      Stmts   Miss   Cover   Missing
 --------------------------------------------------------
-accounts\admin.py             1      0 100.00%
-accounts\models.py            1      0 100.00%
-accounts\serializers.py      22      0 100.00%
-accounts\urls.py              4      0 100.00%
-accounts\views.py             6      0 100.00%
-bookings\admin.py             1      0 100.00%
-bookings\models.py           26      1  96.15%   51
-bookings\serializers.py      16      0 100.00%
-bookings\services.py         43      0 100.00%
-bookings\urls.py              3      0 100.00%
-bookings\views.py            29      0 100.00%
-events\admin.py               8      0 100.00%
-events\filters.py            13      0 100.00%
-events\models.py             16      1  93.75%   55
-events\permissions.py         7      0 100.00%
-events\serializers.py        11      0 100.00%
-events\services.py           12      1  91.67%   17
-events\urls.py                3      0 100.00%
-events\views.py              35      0 100.00%
+accounts/admin.py             1      0 100.00%
+accounts/models.py            1      0 100.00%
+accounts/serializers.py      22      0 100.00%
+accounts/urls.py              4      0 100.00%
+accounts/views.py             6      0 100.00%
+bookings/admin.py             1      0 100.00%
+bookings/models.py           26      1  96.15%   51
+bookings/serializers.py      16      0 100.00%
+bookings/services.py         43      0 100.00%
+bookings/urls.py              3      0 100.00%
+bookings/views.py            29      0 100.00%
+chatbot/admin.py              1      0 100.00%
+chatbot/models.py             1      0 100.00%
+chatbot/serializers.py        3      0 100.00%
+chatbot/services.py          79     14  82.28%   33, 35, 44, 50, 55, 65, 70, 75, 98-100, 106, 133, 135, 147
+chatbot/tools.py             70     56  20.00%   11, 34-65, 69-74, 88-94, 114-126, 143-167, 176-185, 198-211, 225-244
+chatbot/urls.py               3      0 100.00%
+chatbot/views.py             17      0 100.00%
+events/admin.py               8      0 100.00%
+events/filters.py            13      0 100.00%
+events/models.py             16      1  93.75%   55
+events/permissions.py         7      0 100.00%
+events/serializers.py        11      0 100.00%
+events/services.py           12      1  91.67%   17
+events/urls.py                3      0 100.00%
+events/views.py              35      0 100.00%
 --------------------------------------------------------
-TOTAL                       257      3  98.83%
+TOTAL                       431     73  83.06%
