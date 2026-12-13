@@ -143,3 +143,94 @@ class RegistrationTests(APITestCase):
 
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+        
+
+
+class LoginTests(APITestCase):
+
+    def setUp(self):
+        self.url = "/api/auth/login"
+
+        self.user = User.objects.create_user(
+            username="sahil",
+            email="sahil@example.com",
+            password="SecurePass@123",
+        )
+
+        self.credentials = {
+            "username": "sahil",
+            "password": "SecurePass@123",
+        }
+
+    def test_user_can_login(self):
+        response = self.client.post(
+            self.url,
+            self.credentials,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+        self.assertNotIn("password", response.data)
+
+    def test_invalid_password_is_rejected(self):
+        data = self.credentials.copy()
+        data["password"] = "WrongPassword123"
+
+        response = self.client.post(
+            self.url,
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_nonexistent_user_is_rejected(self):
+        data = self.credentials.copy()
+        data["username"] = "unknownuser"
+
+        response = self.client.post(
+            self.url,
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_missing_credentials_are_rejected(self):
+        response = self.client.post(
+            self.url,
+            {},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_inactive_user_cannot_login(self):
+        self.user.is_active = False
+        self.user.save()
+
+        response = self.client.post(
+            self.url,
+            self.credentials,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
