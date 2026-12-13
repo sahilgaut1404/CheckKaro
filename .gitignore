@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Django
+*.log
+db.sqlite3
+staticfiles/
+media/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+coverage/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# VS Code
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Bundles
+*.bundle
