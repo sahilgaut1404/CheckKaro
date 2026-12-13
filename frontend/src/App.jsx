@@ -17,14 +17,32 @@ function History({ items, refresh }) {
   const [choice, choose] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const [count, setCount] = useState(1);
+  const quantity = Number(count);
+  const valid =
+    Number.isInteger(quantity) &&
+    quantity >= 1 &&
+    quantity <= choice?.remaining_tickets;
   async function cancel() {
+    if (!valid || busy) return;
     setBusy(true);
     try {
-      await api("/bookings/" + choice.id + "/cancel", "POST");
+      const updated = await api("/bookings/" + choice.id + "/cancel", "POST", {
+        tickets: quantity,
+        expected_remaining: choice.remaining_tickets,
+      });
       choose(null);
-      refresh("Booking cancelled.");
+      refresh(
+        updated.remaining_tickets > 0
+          ? quantity +
+              " cancelled. " +
+              updated.remaining_tickets +
+              " still active."
+          : "Booking cancelled.",
+      );
     } catch (e) {
       setError(e.message);
+      refresh();
     } finally {
       setBusy(false);
     }
@@ -48,33 +66,103 @@ function History({ items, refresh }) {
             <Meta event={b.event} />
           </div>
           <div className="stack">
-            <b>
-              {b.tickets} ticket{b.tickets === 1 ? "" : "s"} ·{" "}
-              {money(b.total_price)}
-            </b>
-            {b.status === "confirmed" && !started(b.event) && (
-              <button
-                className="secondary danger"
-                onClick={() => {
-                  choose(b);
-                  setError("");
-                }}
-              >
-                Cancel booking
-              </button>
-            )}
+            <div>
+              {b.remaining_tickets === undefined ? (
+                <p role="alert">Update the booking API to manage tickets.</p>
+              ) : (
+                <>
+                  <b>
+                    {b.remaining_tickets} active ·{" "}
+                    {b.tickets - b.remaining_tickets} cancelled
+                  </b>
+                  {b.remaining_tickets > 0 && (
+                    <p>
+                      Active value: {money(b.remaining_total ?? b.total_price)}
+                    </p>
+                  )}
+                  <p>
+                    Originally {b.tickets} ticket{b.tickets === 1 ? "" : "s"} ·{" "}
+                    {money(b.total_price)}
+                  </p>
+                </>
+              )}
+            </div>
+            {b.status === "confirmed" &&
+              b.remaining_tickets > 0 &&
+              !started(b.event) && (
+                <button
+                  className="secondary danger"
+                  onClick={() => {
+                    setCount(1);
+                    choose(b);
+                    setError("");
+                  }}
+                >
+                  Cancel booking
+                </button>
+              )}
           </div>
         </article>
       ))}
       {choice && (
-        <Dialog title="Cancel booking?" busy={busy} close={() => choose(null)}>
+        <Dialog title="Cancel tickets" busy={busy} close={() => choose(null)}>
           <div className="stack">
-            <p>
-              This will release {choice.tickets} ticket(s) for{" "}
-              {choice.event.name}.
-            </p>
+            <div>
+              <h3>{choice.event.name}</h3>
+              <p>
+                Booking #{choice.id} · {choice.remaining_tickets} active
+              </p>
+            </div>
+            <label>
+              Tickets to cancel
+              <input
+                type="number"
+                min="1"
+                max={choice.remaining_tickets}
+                step="1"
+                required
+                value={count}
+                disabled={busy}
+                onChange={(e) => {
+                  setCount(e.target.value);
+                  setError("");
+                }}
+              />
+            </label>
+            {valid ? (
+              <div className="rounded-xl bg-stone-100 p-4">
+                <b>
+                  {quantity === choice.remaining_tickets
+                    ? "This cancels the entire remaining booking."
+                    : choice.remaining_tickets -
+                      quantity +
+                      " ticket(s) will stay confirmed."}
+                </b>
+                <p>Seats released: {quantity}</p>
+                <p>
+                  Value of tickets kept:{" "}
+                  {quantity === choice.remaining_tickets
+                    ? "₹0"
+                    : money(
+                        (Math.round(
+                          (Number(choice.total_price) * 100) / choice.tickets,
+                        ) *
+                          (choice.remaining_tickets - quantity)) /
+                          100,
+                      )}
+                </p>
+              </div>
+            ) : (
+              <p role="alert">
+                Enter a whole number from 1 to {choice.remaining_tickets}.
+              </p>
+            )}
             {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={busy} onClick={cancel}>
+            <button
+              className="primary"
+              disabled={busy || !valid || started(choice.event)}
+              onClick={cancel}
+            >
               Confirm cancellation
             </button>
           </div>
