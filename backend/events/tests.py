@@ -5,6 +5,9 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.utils import timezone
+from django.contrib.auth import get_user_model
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from . import models
 
@@ -108,3 +111,242 @@ class EventModelTests(TestCase):
         event.save()
 
         self.assertEqual(event.ticket_price, Decimal("0.00"))
+        
+User = get_user_model()
+
+
+class EventAPITests(APITestCase):
+
+    def setUp(self):
+        self.url = "/api/events"
+
+        self.admin = User.objects.create_user(
+            username="admin",
+            password="AdminPass@123",
+            is_staff=True,
+        )
+
+        self.user = User.objects.create_user(
+            username="sahil",
+            password="SecurePass@123",
+        )
+
+        self.event_data = {
+            "event_code": "EVT001",
+            "name": "Delhi Music Festival",
+            "venue": "Jawaharlal Nehru Stadium",
+            "category": "Concert",
+            "date_time": (
+                timezone.now() + timedelta(days=10)
+            ).isoformat(),
+            "ticket_price": "999.00",
+            "seats_available": 100,
+        }
+
+    def create_event(self):
+        return models.Event.objects.create(**self.event_data)
+
+    def test_admin_can_create_event(self):
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.post(
+            self.url,
+            self.event_data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+        )
+
+        self.assertEqual(models.Event.objects.count(), 1)
+        self.assertEqual(response.data["event_code"], "EVT001")
+
+    def test_regular_user_cannot_create_event(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.post(
+            self.url,
+            self.event_data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.assertEqual(models.Event.objects.count(), 0)
+
+    def test_authenticated_user_can_view_events(self):
+        self.create_event()
+
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT001")
+
+    def test_unauthenticated_user_cannot_view_events(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_only_upcoming_events_are_displayed(self):
+        self.create_event()
+
+        past_event = self.event_data.copy()
+        past_event["event_code"] = "EVT002"
+        past_event["date_time"] = (
+            timezone.now() - timedelta(days=2)
+        )
+
+        models.Event.objects.create(**past_event)
+
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT001")
+
+    def test_admin_can_update_event(self):
+        event = self.create_event()
+
+        self.client.force_authenticate(user=self.admin)
+
+        data = self.event_data.copy()
+        data["name"] = "Mumbai Music Festival"
+
+        response = self.client.put(
+            f"{self.url}/{event.id}",
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        event.refresh_from_db()
+
+        self.assertEqual(event.name, "Mumbai Music Festival")
+
+    def test_regular_user_cannot_update_event(self):
+        event = self.create_event()
+
+        self.client.force_authenticate(user=self.user)
+
+        data = self.event_data.copy()
+        data["name"] = "Unauthorized Update"
+
+        response = self.client.put(
+            f"{self.url}/{event.id}",
+            data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        event.refresh_from_db()
+
+        self.assertEqual(event.name, "Delhi Music Festival")
+
+    def test_admin_can_delete_event(self):
+        event = self.create_event()
+
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.delete(
+            f"{self.url}/{event.id}"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
+
+        self.assertEqual(models.Event.objects.count(), 0)
+
+    def test_regular_user_cannot_delete_event(self):
+        event = self.create_event()
+
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.delete(
+            f"{self.url}/{event.id}"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+        self.assertTrue(
+            models.Event.objects.filter(id=event.id).exists()
+        )
+
+    def test_duplicate_event_code_is_rejected_on_creation(self):
+        self.create_event()
+
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.post(
+            self.url,
+            self.event_data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.assertIn("event_code", response.data)
+        self.assertEqual(models.Event.objects.count(), 1)
+
+    def test_duplicate_event_code_is_rejected_on_update(self):
+        self.create_event()
+
+        data = self.event_data.copy()
+        data["event_code"] = "EVT002"
+
+        event = models.Event.objects.create(**data)
+
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.put(
+            f"{self.url}/{event.id}",
+            self.event_data,
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+        self.assertIn("event_code", response.data)
+
+        event.refresh_from_db()
+
+        self.assertEqual(event.event_code, "EVT002")
