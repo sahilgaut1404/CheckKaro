@@ -7,4 +7,5 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/", include("events.urls")),
     path("api/", include("bookings.urls")),
+    path("api/chatbot/", include("chatbot.urls")),
 ]
