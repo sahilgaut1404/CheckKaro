@@ -31,3 +31,15 @@ class EventSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = ["id"]
+
+
+class AddSeatsSerializer(serializers.Serializer):
+
+    seats = serializers.IntegerField(
+        min_value=1,
+        error_messages={
+            "required": "Seat count is required.",
+            "invalid": "Seat count must be a whole number.",
+            "min_value": "You must add at least one seat.",
+        },
+    )

@@ -1,12 +1,15 @@
 from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .filters import EventFilter
 from .models import Event
 from .permissions import IsAdminOrReadOnly
-from .serializers import EventSerializer
+from .serializers import AddSeatsSerializer, EventSerializer
+from .services import add_seats
 
 
 class EventListCreateView(generics.ListCreateAPIView):
@@ -41,3 +44,23 @@ class EventSearchView(generics.ListAPIView):
         return Event.objects.filter(
             date_time__gt=timezone.now()
         ).order_by("date_time", "id")
+
+
+class AddSeatsView(APIView):
+
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        serializer = AddSeatsSerializer(data=request.data)
+
+        serializer.is_valid(raise_exception=True)
+
+        event = add_seats(
+            event_id=pk,
+            seats=serializer.validated_data["seats"],
+        )
+
+        return Response(
+            EventSerializer(event).data,
+            status=status.HTTP_200_OK,
+        )
