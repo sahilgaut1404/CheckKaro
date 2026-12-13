@@ -1,0 +1,114 @@
+Creating test database for alias 'default' ('test_checkkaro_db')...
+Found 78 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, django_filters, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, bookings, contenttypes, events, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying events.0001_initial... OK
+  Applying bookings.0001_initial... OK
+  Applying sessions.0001_initial...test_inactive_user_cannot_login (accounts.tests.LoginTests.test_inactive_user_cannot_login) ... ok
+test_invalid_password_is_rejected (accounts.tests.LoginTests.test_invalid_password_is_rejected) ... ok
+test_missing_credentials_are_rejected (accounts.tests.LoginTests.test_missing_credentials_are_rejected) ... ok
+test_nonexistent_user_is_rejected (accounts.tests.LoginTests.test_nonexistent_user_is_rejected) ... ok
+test_user_can_login (accounts.tests.LoginTests.test_user_can_login) ... ok
+test_duplicate_email_is_rejected (accounts.tests.RegistrationTests.test_duplicate_email_is_rejected) ... ok
+test_duplicate_username_is_rejected (accounts.tests.RegistrationTests.test_duplicate_username_is_rejected) ... ok
+test_invalid_email_is_rejected (accounts.tests.RegistrationTests.test_invalid_email_is_rejected) ... ok
+test_missing_fields_are_rejected (accounts.tests.RegistrationTests.test_missing_fields_are_rejected) ... ok
+test_user_can_register (accounts.tests.RegistrationTests.test_user_can_register) ... ok
+test_user_cannot_register_as_admin (accounts.tests.RegistrationTests.test_user_cannot_register_as_admin) ... ok
+test_weak_password_is_rejected (accounts.tests.RegistrationTests.test_weak_password_is_rejected) ... ok
+test_booking_cannot_be_cancelled_twice (bookings.tests.BookingManagementTests.test_booking_cannot_be_cancelled_twice) ... ok
+test_cancellation_preserves_booking_price (bookings.tests.BookingManagementTests.test_cancellation_preserves_booking_price) ... ok
+test_cancellation_restores_available_seats (bookings.tests.BookingManagementTests.test_cancellation_restores_available_seats) ... ok
+test_cancelled_booking_remains_in_history (bookings.tests.BookingManagementTests.test_cancelled_booking_remains_in_history) ... ok
+test_other_user_cannot_cancel_booking (bookings.tests.BookingManagementTests.test_other_user_cannot_cancel_booking) ... ok
+test_owner_can_cancel_booking (bookings.tests.BookingManagementTests.test_owner_can_cancel_booking) ... ok
+test_past_event_booking_cannot_be_cancelled (bookings.tests.BookingManagementTests.test_past_event_booking_cannot_be_cancelled) ... ok
+test_unauthenticated_user_cannot_cancel_booking (bookings.tests.BookingManagementTests.test_unauthenticated_user_cannot_cancel_booking) ... ok
+test_unauthenticated_user_cannot_view_bookings (bookings.tests.BookingManagementTests.test_unauthenticated_user_cannot_view_bookings) ... ok
+test_user_can_view_own_bookings (bookings.tests.BookingManagementTests.test_user_can_view_own_bookings) ... ok
+test_user_cannot_view_other_users_bookings (bookings.tests.BookingManagementTests.test_user_cannot_view_other_users_bookings) ... ok
+test_booking_calculates_total_price (bookings.tests.TicketBookingTests.test_booking_calculates_total_price) ... ok
+test_booking_more_than_available_seats_is_rejected (bookings.tests.TicketBookingTests.test_booking_more_than_available_seats_is_rejected) ... ok
+test_booking_preserves_original_price (bookings.tests.TicketBookingTests.test_booking_preserves_original_price) ... ok
+test_booking_reduces_available_seats (bookings.tests.TicketBookingTests.test_booking_reduces_available_seats) ... ok
+test_fractional_tickets_are_rejected (bookings.tests.TicketBookingTests.test_fractional_tickets_are_rejected) ... ok
+test_missing_ticket_count_is_rejected (bookings.tests.TicketBookingTests.test_missing_ticket_count_is_rejected) ... ok
+test_multiple_bookings_reduce_seats_correctly (bookings.tests.TicketBookingTests.test_multiple_bookings_reduce_seats_correctly) ... ok
+test_negative_tickets_are_rejected (bookings.tests.TicketBookingTests.test_negative_tickets_are_rejected) ... ok
+test_non_numeric_tickets_are_rejected (bookings.tests.TicketBookingTests.test_non_numeric_tickets_are_rejected) ... ok
+test_past_event_cannot_be_booked (bookings.tests.TicketBookingTests.test_past_event_cannot_be_booked) ... ok
+test_sold_out_event_cannot_be_booked (bookings.tests.TicketBookingTests.test_sold_out_event_cannot_be_booked) ... ok
+test_unauthenticated_user_cannot_book (bookings.tests.TicketBookingTests.test_unauthenticated_user_cannot_book) ... ok
+test_user_can_book_all_remaining_seats (bookings.tests.TicketBookingTests.test_user_can_book_all_remaining_seats) ... ok
+test_user_can_book_tickets (bookings.tests.TicketBookingTests.test_user_can_book_tickets) ... ok
+test_zero_tickets_are_rejected (bookings.tests.TicketBookingTests.test_zero_tickets_are_rejected) ... ok
+test_admin_can_add_seats (events.tests.AddSeatsTests.test_admin_can_add_seats) ... ok
+test_admin_can_add_seats_to_sold_out_event (events.tests.AddSeatsTests.test_admin_can_add_seats_to_sold_out_event) ... ok
+test_fractional_seats_are_rejected (events.tests.AddSeatsTests.test_fractional_seats_are_rejected) ... ok
+test_missing_seats_are_rejected (events.tests.AddSeatsTests.test_missing_seats_are_rejected) ... ok
+test_multiple_seat_additions_are_calculated_correctly (events.tests.AddSeatsTests.test_multiple_seat_additions_are_calculated_correctly) ... ok
+test_negative_seats_are_rejected (events.tests.AddSeatsTests.test_negative_seats_are_rejected) ... ok
+test_non_numeric_seats_are_rejected (events.tests.AddSeatsTests.test_non_numeric_seats_are_rejected) ... ok
+test_regular_user_cannot_add_seats (events.tests.AddSeatsTests.test_regular_user_cannot_add_seats) ... ok
+test_unauthenticated_user_cannot_add_seats (events.tests.AddSeatsTests.test_unauthenticated_user_cannot_add_seats) ... ok
+test_zero_seats_are_rejected (events.tests.AddSeatsTests.test_zero_seats_are_rejected) ... ok
+test_admin_can_create_event (events.tests.EventAPITests.test_admin_can_create_event) ... ok
+test_admin_can_delete_event (events.tests.EventAPITests.test_admin_can_delete_event) ... ok
+test_admin_can_update_event (events.tests.EventAPITests.test_admin_can_update_event) ... ok
+test_authenticated_user_can_view_events (events.tests.EventAPITests.test_authenticated_user_can_view_events) ... ok
+test_duplicate_event_code_is_rejected_on_creation (events.tests.EventAPITests.test_duplicate_event_code_is_rejected_on_creation) ... ok
+test_duplicate_event_code_is_rejected_on_update (events.tests.EventAPITests.test_duplicate_event_code_is_rejected_on_update) ... ok
+test_only_upcoming_events_are_displayed (events.tests.EventAPITests.test_only_upcoming_events_are_displayed) ... ok
+test_regular_user_cannot_create_event (events.tests.EventAPITests.test_regular_user_cannot_create_event) ... ok
+test_regular_user_cannot_delete_event (events.tests.EventAPITests.test_regular_user_cannot_delete_event) ... ok
+test_regular_user_cannot_update_event (events.tests.EventAPITests.test_regular_user_cannot_update_event) ... ok
+test_unauthenticated_user_cannot_view_events (events.tests.EventAPITests.test_unauthenticated_user_cannot_view_events) ... ok
+test_database_enforces_unique_event_code (events.tests.EventModelTests.test_database_enforces_unique_event_code) ... ok
+test_duplicate_event_code_is_rejected (events.tests.EventModelTests.test_duplicate_event_code_is_rejected) ... ok
+test_duplicate_event_code_on_update_is_rejected (events.tests.EventModelTests.test_duplicate_event_code_on_update_is_rejected) ... ok
+test_event_can_be_created (events.tests.EventModelTests.test_event_can_be_created) ... ok
+test_free_event_is_allowed (events.tests.EventModelTests.test_free_event_is_allowed) ... ok
+test_negative_seats_are_rejected (events.tests.EventModelTests.test_negative_seats_are_rejected) ... ok
+test_negative_ticket_price_is_rejected (events.tests.EventModelTests.test_negative_ticket_price_is_rejected) ... ok
+test_zero_available_seats_are_allowed (events.tests.EventModelTests.test_zero_available_seats_are_allowed) ... ok
+test_filter_by_date_range (events.tests.EventSearchTests.test_filter_by_date_range) ... ok
+test_filter_by_price_range (events.tests.EventSearchTests.test_filter_by_price_range) ... ok
+test_invalid_date_is_rejected (events.tests.EventSearchTests.test_invalid_date_is_rejected) ... ok
+test_invalid_price_is_rejected (events.tests.EventSearchTests.test_invalid_price_is_rejected) ... ok
+test_multiple_filters_together (events.tests.EventSearchTests.test_multiple_filters_together) ... ok
+test_search_by_category (events.tests.EventSearchTests.test_search_by_category) ... ok
+test_search_by_event_name (events.tests.EventSearchTests.test_search_by_event_name) ... ok
+test_search_by_venue (events.tests.EventSearchTests.test_search_by_venue) ... ok
+test_search_excludes_past_events (events.tests.EventSearchTests.test_search_excludes_past_events) ... ok
+test_search_with_no_matching_events (events.tests.EventSearchTests.test_search_with_no_matching_events) ... ok
+test_unauthenticated_user_cannot_search (events.tests.EventSearchTests.test_unauthenticated_user_cannot_search) ... ok
+
+----------------------------------------------------------------------
+Ran 78 tests in 38.688s
+
+OK
+Destroying test database for alias 'default' ('test_checkkaro_db')...
+ OK
+System check identified no issues (0 silenced).

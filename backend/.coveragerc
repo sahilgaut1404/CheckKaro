@@ -1,0 +1,15 @@
+[run]
+source =
+    accounts
+    events
+    bookings
+
+omit =
+    */migrations/*
+    */tests.py
+    */__init__.py
+    */apps.py
+
+[report]
+show_missing = True
+precision = 2
