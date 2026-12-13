@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "accounts",
     "events",
     "bookings",
+    "chatbot",
 ]
 
 
@@ -135,3 +136,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.5-flash-lite",
+)
