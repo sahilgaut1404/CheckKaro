@@ -1,5 +1,5 @@
 Creating test database for alias 'default' ('test_checkkaro_db')...
-Found 78 test(s).
+Found 87 test(s).
 Operations to perform:
   Synchronize unmigrated apps: corsheaders, django_filters, messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, bookings, contenttypes, events, sessions
@@ -26,6 +26,7 @@ Running migrations:
   Applying auth.0012_alter_user_first_name_max_length... OK
   Applying events.0001_initial... OK
   Applying bookings.0001_initial... OK
+  Applying bookings.0002_partial_cancellation... OK
   Applying sessions.0001_initial...test_inactive_user_cannot_login (accounts.tests.LoginTests.test_inactive_user_cannot_login) ... ok
 test_invalid_password_is_rejected (accounts.tests.LoginTests.test_invalid_password_is_rejected) ... ok
 test_missing_credentials_are_rejected (accounts.tests.LoginTests.test_missing_credentials_are_rejected) ... ok
@@ -38,6 +39,15 @@ test_missing_fields_are_rejected (accounts.tests.RegistrationTests.test_missing_
 test_user_can_register (accounts.tests.RegistrationTests.test_user_can_register) ... ok
 test_user_cannot_register_as_admin (accounts.tests.RegistrationTests.test_user_cannot_register_as_admin) ... ok
 test_weak_password_is_rejected (accounts.tests.RegistrationTests.test_weak_password_is_rejected) ... ok
+test_another_user_cannot_release_seats (bookings.test_partial_cancellation.PartialCancellationTests.test_another_user_cannot_release_seats) ... ok
+test_cancelling_last_ticket_closes_booking_once (bookings.test_partial_cancellation.PartialCancellationTests.test_cancelling_last_ticket_closes_booking_once) ... ok
+test_cannot_release_more_than_remaining (bookings.test_partial_cancellation.PartialCancellationTests.test_cannot_release_more_than_remaining) ... ok
+test_invalid_quantities_preserve_all_seats (bookings.test_partial_cancellation.PartialCancellationTests.test_invalid_quantities_preserve_all_seats) ... ok
+test_original_empty_request_cancels_only_remaining_tickets (bookings.test_partial_cancellation.PartialCancellationTests.test_original_empty_request_cancels_only_remaining_tickets) ... ok
+test_partial_cancellation_keeps_remaining_tickets (bookings.test_partial_cancellation.PartialCancellationTests.test_partial_cancellation_keeps_remaining_tickets) ... ok
+test_repeated_request_from_stale_dialog_is_rejected (bookings.test_partial_cancellation.PartialCancellationTests.test_repeated_request_from_stale_dialog_is_rejected) ... ok
+test_started_event_cannot_be_partially_cancelled (bookings.test_partial_cancellation.PartialCancellationTests.test_started_event_cannot_be_partially_cancelled) ... ok
+test_unrecognized_input_does_not_cancel_everything (bookings.test_partial_cancellation.PartialCancellationTests.test_unrecognized_input_does_not_cancel_everything) ... ok
 test_booking_cannot_be_cancelled_twice (bookings.tests.BookingManagementTests.test_booking_cannot_be_cancelled_twice) ... ok
 test_cancellation_preserves_booking_price (bookings.tests.BookingManagementTests.test_cancellation_preserves_booking_price) ... ok
 test_cancellation_restores_available_seats (bookings.tests.BookingManagementTests.test_cancellation_restores_available_seats) ... ok
@@ -106,7 +116,7 @@ test_search_with_no_matching_events (events.tests.EventSearchTests.test_search_w
 test_unauthenticated_user_cannot_search (events.tests.EventSearchTests.test_unauthenticated_user_cannot_search) ... ok
 
 ----------------------------------------------------------------------
-Ran 78 tests in 38.688s
+Ran 87 tests in 39.784s
 
 OK
 Destroying test database for alias 'default' ('test_checkkaro_db')...

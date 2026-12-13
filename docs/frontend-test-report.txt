@@ -5,28 +5,30 @@
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/ASUS/Downloads/CheckKaro/frontend[39m
 
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mregisters a new user before signing in[32m 293[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msigns in and sends the access token to protected endpoints[32m 72[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows a failed login without opening the dashboard[32m 65[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mclears both tokens on sign out[32m 129[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mregisters a new user before signing in[32m 281[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msigns in and sends the access token to protected endpoints[32m 76[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows a failed login without opening the dashboard[32m 66[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mclears both tokens on sign out[32m 108[2mms[22m[39m
  [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrefreshes an expired token and retries the request[32m 1[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrenders upcoming events without admin controls for regular users[32m 35[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mcombines all five filters in a single search[32m 188[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows an empty result and restores the list on reset[32m 176[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrejects reversed price ranges before sending a request[32m 131[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Sold out events[32m 23[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Started events[32m 25[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mlimits ticket selection to available seats and submits the total quantity[32m 211[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisplays booking errors without issuing a confirmation[32m 139[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows personal bookings and requires confirmation before cancelling[32m 129[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mhides cancellation for a past event[32m 15[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrenders upcoming events without admin controls for regular users[32m 31[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mcombines all five filters in a single search[32m 149[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows an empty result and restores the list on reset[32m 155[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mrejects reversed price ranges before sending a request[32m 174[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Sold out events[32m 24[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisables booking for Started events[32m 26[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mlimits ticket selection to available seats and submits the total quantity[32m 209[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mdisplays booking errors without issuing a confirmation[32m 138[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mshows personal bookings and requires confirmation before cancelling[32m 117[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mhides cancellation for a past event[32m 14[2mms[22m[39m
  [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mcreates an event with an IST start time[32m 161[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msubmits edits for the selected event[32m 122[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22madds seats using a numeric quantity[32m 120[2mms[22m[39m
- [32m✓[39m tests/CheckKaro.test.jsx[2m > [22monly deletes an event after confirmation[32m 153[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22msubmits edits for the selected event[32m 129[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22madds seats using a numeric quantity[32m 93[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22monly deletes an event after confirmation[32m 118[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mreleases only one selected ticket and keeps the rest confirmed[32m 194[2mms[22m[39m
+ [32m✓[39m tests/CheckKaro.test.jsx[2m > [22mblocks invalid quantities before calling the cancellation API[32m 126[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
-[2m   Start at [22m 14:41:40
-[2m   Duration [22m 4.30s[2m (tests 53%, environment 35%, import 10%, transform 1%)[22m
+[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 15:06:29
+[2m   Duration [22m 4.83s[2m (tests 51%, environment 37%, import 11%, transform 1%)[22m
 
