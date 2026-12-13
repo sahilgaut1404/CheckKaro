@@ -350,3 +350,193 @@ class EventAPITests(APITestCase):
         event.refresh_from_db()
 
         self.assertEqual(event.event_code, "EVT002")
+
+class EventSearchTests(APITestCase):
+
+    def setUp(self):
+        self.url = "/api/events/search"
+
+        self.user = User.objects.create_user(
+            username="sahil",
+            password="SecurePass@123",
+        )
+
+        self.client.force_authenticate(user=self.user)
+
+        self.now = timezone.now()
+
+        self.create_event(
+            "EVT001",
+            "Delhi Music Festival",
+            "Delhi Stadium",
+            "Concert",
+            5,
+            "999.00",
+        )
+
+        self.create_event(
+            "EVT002",
+            "Tech Conference",
+            "Mumbai Convention Centre",
+            "Conference",
+            15,
+            "1500.00",
+        )
+
+        self.create_event(
+            "EVT003",
+            "Cricket Championship",
+            "Delhi Stadium",
+            "Sports",
+            25,
+            "500.00",
+        )
+
+        self.create_event(
+            "EVT004",
+            "Past Music Festival",
+            "Delhi Stadium",
+            "Concert",
+            -5,
+            "800.00",
+        )
+
+    def create_event(
+        self, code, name, venue, category, days, price
+    ):
+        return models.Event.objects.create(
+            event_code=code,
+            name=name,
+            venue=venue,
+            category=category,
+            date_time=self.now + timedelta(days=days),
+            ticket_price=Decimal(price),
+            seats_available=100,
+        )
+
+    def test_search_by_event_name(self):
+        response = self.client.get(
+            self.url, {"name": "music"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT001")
+
+    def test_search_by_venue(self):
+        response = self.client.get(
+            self.url, {"venue": "delhi"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+
+        codes = {event["event_code"] for event in response.data}
+        self.assertEqual(codes, {"EVT001", "EVT003"})
+
+    def test_search_by_category(self):
+        response = self.client.get(
+            self.url, {"category": "sports"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT003")
+
+    def test_filter_by_date_range(self):
+        start_date = timezone.localdate(
+            self.now + timedelta(days=10)
+        )
+
+        end_date = timezone.localdate(
+            self.now + timedelta(days=20)
+        )
+
+        response = self.client.get(
+            self.url,
+            {
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT002")
+
+    def test_filter_by_price_range(self):
+        response = self.client.get(
+            self.url,
+            {
+                "min_price": "500",
+                "max_price": "1000",
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 2)
+
+        codes = {event["event_code"] for event in response.data}
+        self.assertEqual(codes, {"EVT001", "EVT003"})
+
+    def test_multiple_filters_together(self):
+        response = self.client.get(
+            self.url,
+            {
+                "venue": "Delhi",
+                "category": "Concert",
+                "max_price": "1000",
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT001")
+
+    def test_search_excludes_past_events(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 3)
+
+        codes = [event["event_code"] for event in response.data]
+
+        self.assertNotIn("EVT004", codes)
+
+    def test_search_with_no_matching_events(self):
+        response = self.client.get(
+            self.url, {"name": "Unknown Festival"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, [])
+
+    def test_unauthenticated_user_cannot_search(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_invalid_price_is_rejected(self):
+        response = self.client.get(
+            self.url, {"min_price": "invalid"}
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_invalid_date_is_rejected(self):
+        response = self.client.get(
+            self.url, {"start_date": "invalid-date"}
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
