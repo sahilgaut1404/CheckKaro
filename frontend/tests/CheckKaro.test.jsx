@@ -55,7 +55,12 @@ beforeEach(() => {
     "GET /events": reply([event]),
     "GET /events/search": reply([event]),
     "GET /bookings/me": reply([booking]),
-    "POST /events/7/book": reply(booking, 201),
+    "POST /events/7/holds": reply(
+      { id: "abc", tickets: 2, total_price: "1998.00", seconds_left: 300 },
+      201,
+    ),
+    "POST /events/7/holds/abc/confirm": reply(booking, 201),
+    "POST /events/7/holds/abc/release": reply(null, 204),
     "POST /bookings/9/cancel": reply({
       ...booking,
       remaining_tickets: 0,
@@ -245,18 +250,21 @@ it("limits ticket selection to available seats and submits the total quantity", 
   expect(await button("Remove ticket")).toBeDisabled();
   await click("Add ticket");
   expect(await button("Add ticket")).toBeDisabled();
+  await click(/Hold seats.*1,998/);
+  expect(await screen.findByRole("timer")).toHaveTextContent(/^(5:00|4:59)/);
+  expect(request("POST /events/7/holds/abc/confirm")).toBeUndefined();
   await click(/Confirm booking.*1,998/);
   expect(await screen.findByText("Booking confirmed")).toBeVisible();
-  expect(request("POST /events/7/book").body).toEqual({ tickets: 2 });
+  expect(request("POST /events/7/holds").body).toEqual({ tickets: 2 });
 });
 it("displays booking errors without issuing a confirmation", async () => {
-  routes["POST /events/7/book"] = reply(
+  routes["POST /events/7/holds"] = reply(
     { detail: "This event is sold out." },
     400,
   );
   show();
   await click("Book");
-  await click(/Confirm booking/);
+  await click(/Hold seats/);
   expect(await screen.findByRole("alert")).toHaveTextContent("sold out");
   expect(screen.queryByText("Booking confirmed")).toBeNull();
 });
@@ -355,4 +363,34 @@ it("blocks invalid quantities before calling the cancellation API", async () => 
     expect(await button("Confirm cancellation")).toBeDisabled();
   }
   expect(request("POST /bookings/9/cancel")).toBeUndefined();
+});
+
+it("releases a hold when the dialog closes", async () => {
+  show();
+  await click("Book");
+  await click(/Hold seats/);
+  await click("Close");
+  await waitFor(() =>
+    expect(request("POST /events/7/holds/abc/release")).toBeDefined(),
+  );
+  expect(request("POST /events/7/holds/abc/confirm")).toBeUndefined();
+});
+it("blocks confirmation after expiry", async () => {
+  routes["POST /events/7/holds"] = reply(
+    { id: "abc", tickets: 1, total_price: "999", seconds_left: 1 },
+    201,
+  );
+  show();
+  await click("Book");
+  await click(/Hold seats/);
+  expect(
+    await screen.findByText(/hold expired/i, {}, { timeout: 3000 }),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Confirm booking/ })).toBeNull();
+  expect(request("POST /events/7/holds/abc/confirm")).toBeUndefined();
+});
+it("uses the available quantity after holds", async () => {
+  routes["GET /events"] = reply([{ ...event, bookable_seats: 0 }]);
+  show();
+  expect(await button("Sold out")).toBeDisabled();
 });
