@@ -14,7 +14,8 @@ from events.models import Event
 from .availability import available_seats
 from .models import SeatHold
 from .serializers import BookingSerializer, TicketBookingSerializer
-from .services import book_tickets
+from .services import confirm_reservation, payment_required
+from .payments import urlpatterns as payment_urls
 
 
 def lock_event(pk):
@@ -50,6 +51,7 @@ class CreateHold(APIView):
             )
         return Response({
             "id": str(hold.pk), "tickets": hold.tickets,
+            "payment_required": payment_required(hold.unit_price),
             "total_price": str(hold.unit_price * hold.tickets),
             "expires_at": hold.expires_at.isoformat(),
             "seconds_left": max(0, ceil((hold.expires_at - timezone.now()).total_seconds())),
@@ -70,12 +72,10 @@ class ConfirmHold(APIView):
         if hold.unit_price != event.ticket_price:
             raise ValidationError({"detail": "The price changed. Release your seats and try again."})
 
-        # Remove this reservation from the sum before booking. Both writes roll back together.
-        hold.expires_at = timezone.now()
-        hold.save(update_fields=["expires_at"])
-        hold.booking = book_tickets(request.user, pk, hold.tickets)
-        hold.save(update_fields=["booking"])
-        return Response(BookingSerializer(hold.booking).data, status=201)
+        if payment_required(hold.unit_price):
+            raise ValidationError({"detail": "Verify payment before booking."})
+        booking = confirm_reservation(hold)
+        return Response(BookingSerializer(booking).data, status=201)
 
 
 class ReleaseHold(APIView):
@@ -90,7 +90,7 @@ class ReleaseHold(APIView):
         return Response(status=204)
 
 
-urlpatterns = [
+urlpatterns = payment_urls + [
     path("api/events/<int:pk>/holds", CreateHold.as_view()),
     path("api/events/<int:pk>/holds/<uuid:hold_id>/confirm", ConfirmHold.as_view()),
     path("api/events/<int:pk>/holds/<uuid:hold_id>/release", ReleaseHold.as_view()),

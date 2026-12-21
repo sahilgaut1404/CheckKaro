@@ -58,6 +58,8 @@ class SeatHold(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     event = models.ForeignKey(Event, on_delete=models.CASCADE)
     tickets = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    order_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    payment_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
     unit_price = models.DecimalField(max_digits=20, decimal_places=2)
     expires_at = models.DateTimeField()
     booking = models.OneToOneField(Booking, null=True, blank=True, on_delete=models.CASCADE)

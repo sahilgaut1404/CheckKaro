@@ -8,6 +8,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
+import { checkout } from "./checkout";
 import { api } from "./api";
 import { Meta, Dialog, photo, money, date, started } from "./shared";
 
@@ -17,6 +18,8 @@ function Reserve({ event: e, close, refresh }) {
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
   const [hold, setHold] = useState(null);
+  const [paying, setPaying] = useState(false);
+  const [proof, setProof] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const base = "/events/" + e.id + "/holds";
   const expired = hold && (seconds === 0 || started(e));
@@ -56,14 +59,29 @@ function Reserve({ event: e, close, refresh }) {
 
   function confirm() {
     perform(async () => {
-      const booking = await api(base + "/" + hold.id + "/confirm", "POST");
+      const path = base + "/" + hold.id;
+      let payment = proof;
+      if (hold.payment_required && !payment) {
+        setPaying(true);
+        try {
+          payment = await checkout(path, hold, e.name);
+        } finally {
+          setPaying(false);
+        }
+        if (!payment) return;
+        setProof(payment);
+      }
+      const booking = payment
+        ? await api(path + "/verify", "POST", payment)
+        : await api(path + "/confirm", "POST");
+      setProof(null);
       setReceipt(booking);
       setHold(null);
     });
   }
 
   function dismiss() {
-    if (!hold || expired) {
+    if (!hold || expired || proof) {
       if (hold) refresh();
       close();
       return;
@@ -74,6 +92,9 @@ function Reserve({ event: e, close, refresh }) {
     });
   }
 
+  // Native modal dialogs sit above Razorpay's iframe. Unmount the dialog
+  // during Checkout while retaining the hold and its original deadline.
+  if (paying) return <p role="status">Opening Razorpay Test Mode…</p>;
   const total = money((Math.round(Number(e.ticket_price) * 100) * count) / 100);
   const title = receipt
     ? "Booking confirmed"
@@ -102,6 +123,16 @@ function Reserve({ event: e, close, refresh }) {
               Done
             </button>
           </>
+        ) : proof ? (
+          <>
+            <p>
+              Payment received. Check verification before attempting another
+              payment.
+            </p>
+            <button className="primary" disabled={busy} onClick={confirm}>
+              {busy ? "Verifying…" : "Retry verification"}
+            </button>
+          </>
         ) : expired && !busy ? (
           <>
             <p role="status">
@@ -128,15 +159,17 @@ function Reserve({ event: e, close, refresh }) {
               </b>
             </div>
             <p>
-              Confirm before the timer runs out. Closing this window releases
-              your seats.
+              {hold.payment_required
+                ? "Razorpay Test Mode · Simulated payment. Finish before your hold expires."
+                : "Confirm before the timer runs out. Closing this window releases your seats."}
             </p>
             <button
               className="primary"
               disabled={busy || expired}
               onClick={confirm}
             >
-              Confirm booking · {money(hold.total_price)}
+              {hold.payment_required ? "Pay now" : "Confirm booking"} ·{" "}
+              {money(hold.total_price)}
             </button>
             <button className="textbtn" disabled={busy} onClick={dismiss}>
               Release seats
