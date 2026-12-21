@@ -16,6 +16,7 @@ from .models import SeatHold
 from .serializers import BookingSerializer, TicketBookingSerializer
 from .services import confirm_reservation, payment_required
 from .payments import urlpatterns as payment_urls
+from .tickets import urlpatterns as ticket_urls
 
 
 def lock_event(pk):
@@ -90,7 +91,7 @@ class ReleaseHold(APIView):
         return Response(status=204)
 
 
-urlpatterns = payment_urls + [
+urlpatterns = ticket_urls + payment_urls + [
     path("api/events/<int:pk>/holds", CreateHold.as_view()),
     path("api/events/<int:pk>/holds/<uuid:hold_id>/confirm", ConfirmHold.as_view()),
     path("api/events/<int:pk>/holds/<uuid:hold_id>/release", ReleaseHold.as_view()),

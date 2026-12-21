@@ -56,6 +56,13 @@ def cancel_booking(user, booking_id, tickets=None, expected_remaining=None):
     if event.date_time <= timezone.now():
         raise ValidationError({"detail": "This event has already started."})
 
+    if booking.passes.exists():
+        unused = booking.passes.filter(revoked=False, checked_in__isnull=True)
+        numbers = list(unused.order_by("-number").values_list("number", flat=True)[:quantity])
+        if len(numbers) != quantity:
+            raise ValidationError({"detail": "Only unused tickets can be cancelled."})
+        unused.filter(number__in=numbers).update(revoked=True)
+
     booking.cancelled_tickets += quantity
     if booking.remaining_tickets == 0:
         booking.status = Booking.Status.CANCELLED

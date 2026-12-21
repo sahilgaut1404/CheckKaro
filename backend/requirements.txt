@@ -59,3 +59,6 @@ uuid_utils==0.20.0
 websockets==17.4
 xxhash==4.1.0
 zstandard==0.26.0
+qrcode>=8,<9
+Pillow>=11,<14
+reportlab>=4,<6

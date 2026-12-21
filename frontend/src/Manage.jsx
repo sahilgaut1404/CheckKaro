@@ -1,3 +1,4 @@
+import { Gate } from "./Tickets";
 import { useState } from "react";
 import { Pencil, Plus, Trash2, Armchair } from "lucide-react";
 import { api } from "./api";
@@ -44,6 +45,7 @@ export default function Manage({ events, refresh }) {
           Add event
         </button>
       </div>
+      <Gate />
       {!events.length && (
         <p className="empty">Add your first upcoming event.</p>
       )}

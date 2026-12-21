@@ -1,3 +1,4 @@
+import { TicketWallet } from "./Tickets";
 import { useEffect, useState } from "react";
 import BaatKaro from "./BaatKaro";
 import {
@@ -88,6 +89,7 @@ function History({ items, refresh }) {
                 </>
               )}
             </div>
+            {b.status === "confirmed" && b.remaining_tickets > 0 && (<TicketWallet booking={b} />)}
             {b.status === "confirmed" &&
               b.remaining_tickets > 0 &&
               !started(b.event) && (
@@ -139,6 +141,7 @@ function History({ items, refresh }) {
                       quantity +
                       " ticket(s) will stay confirmed."}
                 </b>
+                <p>Unused tickets with the highest numbers are cancelled first.</p>
                 <p>Seats released: {quantity}</p>
                 <p>
                   Value of tickets kept:{" "}

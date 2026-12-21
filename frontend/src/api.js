@@ -25,6 +25,9 @@ async function send(path, method, body, token, signal) {
     signal,
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (response.ok && response.headers?.get("content-type")?.includes("application/pdf")) {
+    return response.blob();
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const message =

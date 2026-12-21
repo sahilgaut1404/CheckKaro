@@ -27,6 +27,7 @@ it("shows separate tickets and hides downloads for used tickets", async () => {
   ]);
   render(<TicketWallet booking={booking} />);
   await click("View tickets");
+  await screen.findByRole("dialog", { name: "Ticket 1" });
   expect(await screen.findByAltText("Ticket 1 QR code")).toBeVisible();
   expect(api).toHaveBeenCalledWith("/bookings/7/tickets", "POST");
   await click("Next ticket");

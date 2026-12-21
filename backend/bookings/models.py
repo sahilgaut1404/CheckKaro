@@ -69,3 +69,16 @@ class SeatHold(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(tickets__gte=1), name="hold_positive_tickets"),
         ]
+
+
+class EntryPass(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="passes")
+    number = models.PositiveIntegerField()
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    checked_in = models.DateTimeField(null=True, blank=True)
+    revoked = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["booking", "number"], name="unique_pass_number")
+        ]
