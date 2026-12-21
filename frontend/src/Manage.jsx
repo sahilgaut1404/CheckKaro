@@ -59,7 +59,7 @@ export default function Manage({ events, refresh }) {
               {date(e.date_time)} IST · {e.venue}
             </p>
             <p>
-              {money(e.ticket_price)} · {e.seats_available} seats available
+              {money(e.ticket_price)} · {e.bookable_seats ?? e.seats_available} seats available
             </p>
           </div>
           <div className="flex gap-2">
@@ -95,7 +95,7 @@ export default function Manage({ events, refresh }) {
             ) : action.type === "Add seats" ? (
               <>
                 <p>
-                  {current.name} · {current.seats_available} seats available
+                  {current.name} · {current.bookable_seats ?? current.seats_available} seats available
                 </p>
                 <label>
                   Additional seats

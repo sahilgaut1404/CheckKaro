@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   SlidersHorizontal,
@@ -12,31 +12,76 @@ import { api } from "./api";
 import { Meta, Dialog, photo, money, date, started } from "./shared";
 
 function Reserve({ event: e, close, refresh }) {
-  const [count, setCount] = useState(1),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const [count, setCount] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
-  async function book() {
+  const [hold, setHold] = useState(null);
+  const [seconds, setSeconds] = useState(0);
+  const base = "/events/" + e.id + "/holds";
+  const expired = hold && (seconds === 0 || started(e));
+
+  useEffect(() => {
+    if (!hold) return;
+    const update = () => {
+      const left = Math.ceil((hold.deadline - Date.now()) / 1000);
+      setSeconds(Math.max(0, left));
+    };
+    const id = setInterval(update, 250);
+    return () => clearInterval(id);
+  }, [hold]);
+
+  async function perform(action) {
     setBusy(true);
     setError("");
     try {
-      setReceipt(
-        await api("/events/" + e.id + "/book", "POST", { tickets: count }),
-      );
-      refresh();
+      await action();
     } catch (err) {
       setError(err.message);
-      refresh();
     } finally {
       setBusy(false);
+      refresh();
     }
   }
+
+  function reserve() {
+    perform(async () => {
+      const start = Date.now();
+      const result = await api(base, "POST", { tickets: count });
+      const deadline = start + result.seconds_left * 1000;
+      setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+      setHold({ ...result, deadline });
+    });
+  }
+
+  function confirm() {
+    perform(async () => {
+      const booking = await api(base + "/" + hold.id + "/confirm", "POST");
+      setReceipt(booking);
+      setHold(null);
+    });
+  }
+
+  function dismiss() {
+    if (!hold || expired) {
+      if (hold) refresh();
+      close();
+      return;
+    }
+    perform(async () => {
+      await api(base + "/" + hold.id + "/release", "POST");
+      close();
+    });
+  }
+
+  const total = money((Math.round(Number(e.ticket_price) * 100) * count) / 100);
+  const title = receipt
+    ? "Booking confirmed"
+    : hold
+      ? "Review tickets"
+      : "Event details";
   return (
-    <Dialog
-      title={receipt ? "Booking confirmed" : "Event details"}
-      busy={busy}
-      close={close}
-    >
+    <Dialog title={title} busy={busy} close={dismiss}>
       <div className="stack">
         <img className="cover" src={photo(e)} alt="" />
         <div>
@@ -46,6 +91,7 @@ function Reserve({ event: e, close, refresh }) {
           <h3>{e.name}</h3>
         </div>
         <Meta event={e} />
+        {error && <p role="alert">{error}</p>}
         {receipt ? (
           <>
             <p>
@@ -54,6 +100,46 @@ function Reserve({ event: e, close, refresh }) {
             </p>
             <button className="primary" onClick={close}>
               Done
+            </button>
+          </>
+        ) : expired && !busy ? (
+          <>
+            <p role="status">
+              Your hold expired. Check availability before trying again.
+            </p>
+            <button className="primary" onClick={dismiss}>
+              Back to events
+            </button>
+          </>
+        ) : hold ? (
+          <>
+            <div className="line">
+              <b>
+                {hold.tickets} {hold.tickets === 1 ? "ticket" : "tickets"} ·{" "}
+                {money(hold.total_price)}
+              </b>
+              <b
+                role="timer"
+                aria-label="Time left"
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {Math.floor(seconds / 60)}:
+                {String(seconds % 60).padStart(2, "0")}
+              </b>
+            </div>
+            <p>
+              Confirm before the timer runs out. Closing this window releases
+              your seats.
+            </p>
+            <button
+              className="primary"
+              disabled={busy || expired}
+              onClick={confirm}
+            >
+              Confirm booking · {money(hold.total_price)}
+            </button>
+            <button className="textbtn" disabled={busy} onClick={dismiss}>
+              Release seats
             </button>
           </>
         ) : (
@@ -83,20 +169,17 @@ function Reserve({ event: e, close, refresh }) {
                 </button>
               </div>
             </div>
-            {error && <p role="alert">{error}</p>}
+            <p>We’ll hold your seats for up to 5 minutes while you review.</p>
             <button
               disabled={busy || started(e) || count > e.seats_available}
               className="primary"
-              onClick={book}
+              onClick={reserve}
             >
               {busy
-                ? "Booking…"
+                ? "Holding…"
                 : started(e)
                   ? "Started"
-                  : "Confirm booking · " +
-                    money(
-                      (Math.round(Number(e.ticket_price) * 100) * count) / 100,
-                    )}
+                  : "Hold seats · " + total}
             </button>
           </>
         )}
@@ -199,13 +282,17 @@ function Filters({ filters, apply, categories }) {
 }
 
 export default function Discover({
-  events,
+  events: inventory,
   categories,
   apply,
   filters,
   refresh,
   loading,
 }) {
+  const events = inventory.map((item) => ({
+    ...item,
+    seats_available: item.bookable_seats ?? item.seats_available,
+  }));
   const [chosen, setChosen] = useState(null),
     [index, setIndex] = useState(0);
   const featured = events

@@ -9,3 +9,6 @@ urlpatterns = [
     path("api/", include("bookings.urls")),
     path("api/chatbot/", include("chatbot.urls")),
 ]
+
+from bookings.holds import urlpatterns as hold_urls
+urlpatterns = hold_urls + urlpatterns

@@ -209,6 +209,7 @@ function Dashboard({ user }) {
           const role = await canManage();
           if (controller.signal.aborted) return;
           setAdmin(role);
+          return;
         }
         if (path === "/bookings") {
           setHistory(await get("/bookings/me"));
