@@ -1,3 +1,4 @@
+import uuid
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
@@ -87,3 +88,18 @@ class Participation(models.Model):
                 fields=["competition", "profile"], name="fest_entry_once"
             )
         ]
+
+
+class CompetitionOrder(models.Model):
+    entry = models.OneToOneField(CompetitionEntry, on_delete=models.PROTECT, related_name="checkout")
+    amount_paise = models.PositiveBigIntegerField()
+    order_id = models.CharField(max_length=80, unique=True)
+    payment_id = models.CharField(max_length=80, unique=True, null=True)
+    verified_at = models.DateTimeField(null=True)
+
+
+class ParticipantPass(models.Model):
+    participant = models.OneToOneField(Participation, on_delete=models.CASCADE, related_name="entry_pass")
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    checked_in = models.DateTimeField(null=True)
+    scanned_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)

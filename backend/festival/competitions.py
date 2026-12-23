@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .checkout import paid, urlpatterns as checkout_urls
 from .models import Competition, CompetitionEntry, Participation, StudentProfile
 
 
@@ -48,6 +49,8 @@ class CompetitionForm(serializers.ModelSerializer):
             raise ValidationError(
                 "Registration must close before the competition starts."
             )
+        if 0 < (value("entry_fee") or 0) < 1:
+            raise ValidationError("A paid competition must cost at least one rupee.")
         if any((value(field) or 0) < 0 for field in ("entry_fee", "prize_pool")):
             raise ValidationError("Amounts cannot be negative.")
         if self.instance and self.instance.entries.exists():
@@ -82,7 +85,11 @@ def describe(entry, user=None):
         state = "incomplete" if timezone.now() >= competition.deadline else "forming"
     else:
         # Fees apply once per entry. Never issue paid admission from a client flag.
-        state = "payment_pending" if competition.entry_fee else "registered"
+        state = (
+            "payment_pending"
+            if competition.entry_fee and not paid(entry)
+            else "registered"
+        )
     info = dict(id=entry.pk, team_name=entry.team_name, members=names, status=state)
     if user and entry.leader.user_id == user.pk and entry.invite_code:
         info["invite_code"] = entry.invite_code
@@ -189,6 +196,7 @@ class Roster(APIView):
 
 
 urlpatterns = [
+    *checkout_urls,
     path("api/fest/competitions", CompetitionList.as_view()),
     path("api/fest/competitions/<int:pk>", CompetitionDetails.as_view()),
     path("api/fest/competitions/<int:pk>/register", EnterCompetition.as_view()),
