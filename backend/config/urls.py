@@ -12,3 +12,9 @@ urlpatterns = [
 
 from bookings.holds import urlpatterns as hold_urls
 urlpatterns = hold_urls + urlpatterns
+
+
+# CheckKaro student profiles
+from django.urls import path as fest_path
+from festival.views import MyProfile
+urlpatterns = [fest_path("api/fest/profile", MyProfile.as_view(), name="fest-profile"), *urlpatterns]
