@@ -18,3 +18,7 @@ urlpatterns = hold_urls + urlpatterns
 from django.urls import path as fest_path
 from festival.views import MyProfile
 urlpatterns = [fest_path("api/fest/profile", MyProfile.as_view(), name="fest-profile"), *urlpatterns]
+
+
+from festival.competitions import urlpatterns as competition_urls
+urlpatterns = [*competition_urls, *urlpatterns]

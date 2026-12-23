@@ -19,3 +19,71 @@ class StudentProfile(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["college", "enrollment_number"], name="fest_unique_student"),
         ]
+
+
+class Competition(models.Model):
+    name = models.CharField(max_length=140)
+    venue = models.CharField(max_length=180)
+    format = models.CharField(
+        max_length=4, choices=[("solo", "Solo"), ("duo", "Duo"), ("team", "Team")]
+    )
+    min_size = models.PositiveSmallIntegerField()
+    max_size = models.PositiveSmallIntegerField()
+    eligibility = models.CharField(
+        max_length=4, choices=[("all", "All colleges"), ("iilm", "IILM only")]
+    )
+    rules = models.TextField()
+    deadline = models.DateTimeField()
+    starts_at = models.DateTimeField()
+    entry_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    prize_pool = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(deadline__lt=models.F("starts_at")),
+                name="fest_dates",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(entry_fee__gte=0, prize_pool__gte=0),
+                name="fest_amounts",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(format="solo", min_size=1, max_size=1)
+                    | models.Q(format="duo", min_size=2, max_size=2)
+                    | models.Q(
+                        format="team",
+                        min_size__gte=2,
+                        max_size__gte=models.F("min_size"),
+                    )
+                ),
+                name="fest_sizes",
+            ),
+        ]
+
+
+class CompetitionEntry(models.Model):
+    competition = models.ForeignKey(
+        Competition, on_delete=models.PROTECT, related_name="entries"
+    )
+    leader = models.ForeignKey(StudentProfile, on_delete=models.PROTECT)
+    team_name = models.CharField(max_length=80, blank=True)
+    invite_code = models.CharField(
+        max_length=16, unique=True, null=True, editable=False
+    )
+
+
+class Participation(models.Model):
+    competition = models.ForeignKey(Competition, on_delete=models.PROTECT)
+    entry = models.ForeignKey(
+        CompetitionEntry, on_delete=models.CASCADE, related_name="members"
+    )
+    profile = models.ForeignKey(StudentProfile, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["competition", "profile"], name="fest_entry_once"
+            )
+        ]
